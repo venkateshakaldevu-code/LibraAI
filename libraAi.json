@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": {
+    "name": "LibraAI",
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "AI-powered Intelligent Digital Library Assistant with natural language search, mood-based recommendations, syllabus analysis, study planning, reservations, reviews, and a full admin dashboard.",
+    "tagline": "Built for students, researchers, and knowledge seekers everywhere.",
+    "repository": "https://github.com/your-org/libra-ai",
+    "type": "fullstack-monorepo"
+  },
+
+  "architecture": {
+    "pattern": "REST API + SPA",
+    "monorepo": true,
+    "packages": ["frontend", "backend"],
+    "runtime_mode": "in-memory (dev) | PostgreSQL + Redis (prod)",
+    "api_version": "v1",
+    "base_url": "http://localhost:5000/api/v1",
+    "frontend_url": "http://localhost:3000"
+  },
+
+  "tech_stack": {
+    "frontend": {
+      "framework": "React 18.2",
+      "language": "TypeScript 5.2",
+      "build_tool": "Vite 5.0",
+      "styling": "Tailwind CSS 3.3",
+      "routing": "React Router v6.20",
+      "server_state": "React Query 3.39",
+      "client_state": "Zustand 4.4",
+      "animations": "Framer Motion 10.16",
+      "charts": "Recharts 2.10",
+      "forms": "React Hook Form 7.48",
+      "i18n": "i18next 23.6 + react-i18next 13.3",
+      "http_client": "Axios 1.6",
+      "file_upload_ui": "React Dropzone 14.2",
+      "voice_search": "react-speech-recognition 3.10 (Web Speech API)",
+      "ai_output_rendering": "react-markdown 9.0",
+      "toast_notifications": "react-hot-toast 2.4",
+      "icons": "react-icons 4.12",
+      "date_utils": "date-fns 2.30",
+      "jwt_decode": "jwt-decode 4.0",
+      "entry_point": "frontend/src/main.tsx",
+      "root_component": "frontend/src/App.tsx"
+    },
+    "backend": {
+      "runtime": "Node.js 18+",
+      "framework": "Express 4.18",
+      "language": "TypeScript 5.2",
+      "entry_point": "backend/src/server.ts",
+      "compiled_output": "backend/dist/server.js",
+      "ai_sdk": "@ibm-cloud/watsonx-ai 1.7",
+      "database_driver": "pg (node-postgres) 8.11",
+      "cache": "redis 4.6",
+      "auth": {
+        "tokens": "jsonwebtoken 9.0",
+        "hashing": "bcryptjs 2.4 (12 salt rounds)",
+        "access_token_ttl": "15m",
+        "refresh_token_ttl": "7d"
+      },
+      "file_handling": {
+        "upload_middleware": "multer 1.4",
+        "pdf_extraction": "pdf-parse 1.1",
+        "max_file_size_bytes": 10485760,
+        "upload_dir": "./uploads"
+      },
+      "security": {
+        "headers": "helmet 7.1",
+        "rate_limiting": "express-rate-limit 7.1",
+        "rate_limit_window_ms": 900000,
+        "rate_limit_max_requests": 100,
+        "cors": "cors 2.8",
+        "validation": "express-validator 7.0"
+      },
+      "logging": "winston 3.11",
+      "email": "nodemailer 6.9",
+      "compression": "compression 1.7",
+      "request_logging": "morgan 1.10",
+      "env": "dotenv 16.3",
+      "ids": "uuid 9.0",
+      "async_error_handling": "express-async-errors 3.1"
+    },
+    "dev_tooling": {
+      "hot_reload": "ts-node-dev 2.0",
+      "linting": "ESLint 8.53 + @typescript-eslint",
+      "css_processing": "PostCSS 8.4 + Autoprefixer 10.4",
+      "monorepo_runner": "concurrently 8.2",
+      "typescript_compiler": "tsc 5.2"
+    }
+  },
+
+  "ai_layer": {
+    "provider": "IBM WatsonX AI",
+    "sdk": "@ibm-cloud/watsonx-ai",
+    "sdk_version": "1.7.14",
+    "endpoint": "https://au-syd.ml.cloud.ibm.com",
+    "authentication": "IBM API Key + Project ID",
+    "env_vars": {
+      "IBM_API_KEY": "your-ibm-api-key",
+      "IBM_PROJECT_ID": "your-ibm-project-id",
+      "IBM_WATSONX_URL": "https://au-syd.ml.cloud.ibm.com",
+      "IBM_URL": "your-ibm-service-url"
+    },
+    "capabilities": [
+      {
+        "name": "NLP Book Search",
+        "endpoint": "POST /api/v1/books/nlp-search",
+        "description": "Natural language query → WatsonX LLM intent detection → ranked book results"
+      },
+      {
+        "name": "Mood-Based Recommendations",
+        "endpoint": "GET /api/v1/recommendations/mood/:mood",
+        "description": "Maps user mood to genre/titles using AI",
+        "supported_moods": [
+          "happy", "motivated", "curious", "stressed",
+          "relaxed", "sad", "excited", "adventurous"
+        ]
+      },
+      {
+        "name": "Syllabus Analysis",
+        "endpoint": "POST /api/v1/recommendations/syllabus",
+        "description": "PDF upload → pdf-parse text extraction → WatsonX topic analysis → matched books with confidence scores"
+      },
+      {
+        "name": "Study Plan Generator",
+        "endpoint": "POST /api/v1/study-plans/generate",
+        "description": "WatsonX generates weekly/monthly reading schedule from selected books + date range"
+      },
+      {
+        "name": "Personalized Recommendations",
+        "endpoint": "GET /api/v1/recommendations/personalized",
+        "description": "AI-personalized suggestions based on user profile, reading history, and preferences"
+      },
+      {
+        "name": "AI Book Summary",
+        "endpoint": "GET /api/v1/books/:id/summary",
+        "description": "WatsonX-generated summary of a specific book"
+      }
+    ]
+  },
+
+  "database": {
+    "primary": {
+      "engine": "PostgreSQL",
+      "version": "14+",
+      "name": "libraai",
+      "extensions": ["uuid-ossp", "unaccent", "pg_trgm"],
+      "connection_env": "DATABASE_URL",
+      "schema_file": "database/schema.sql",
+      "seed_file": "database/seed.sql",
+      "tables": [
+        "users",
+        "authors",
+        "categories",
+        "books",
+        "book_authors",
+        "book_categories",
+        "reservations",
+        "borrow_history",
+        "waitlist",
+        "reviews",
+        "review_likes",
+        "notifications",
+        "reading_history",
+        "mood_preferences",
+        "study_plans"
+      ],
+      "views": ["v_book_stats", "v_overdue_books"],
+      "enums": [
+        "user_role",
+        "book_availability",
+        "difficulty_level",
+        "reservation_status",
+        "notification_type"
+      ],
+      "triggers": [
+        "books_search_update",
+        "book_availability_update",
+        "trg_users_updated",
+        "trg_books_updated",
+        "trg_reservations_updated",
+        "trg_reviews_updated"
+      ],
+      "full_text_search": "TSVECTOR (title A, author B, category C, description D, tags C)"
+    },
+    "cache": {
+      "engine": "Redis",
+      "version": "7+",
+      "connection_env": "REDIS_URL",
+      "default_url": "redis://localhost:6379",
+      "purpose": ["AI response caching", "session storage", "rate limit counters"]
+    }
+  },
+
+  "api": {
+    "version": "v1",
+    "prefix": "/api/v1",
+    "auth_scheme": "Bearer JWT",
+    "response_format": {
+      "success": { "success": true, "data": {} },
+      "error": { "success": false, "message": "string", "errors": [] }
+    },
+    "rate_limits": {
+      "global": "100 req / 15 min per IP",
+      "auth_endpoints": "10 req / 15 min per IP"
+    },
+    "routes": {
+      "auth": {
+        "prefix": "/auth",
+        "endpoints": [
+          "POST /register",
+          "POST /login",
+          "GET  /me",
+          "POST /refresh",
+          "POST /forgot-password",
+          "POST /reset-password"
+        ]
+      },
+      "books": {
+        "prefix": "/books",
+        "endpoints": [
+          "GET  /",
+          "GET  /search",
+          "POST /nlp-search",
+          "GET  /trending",
+          "GET  /new-arrivals",
+          "GET  /featured",
+          "GET  /:id",
+          "GET  /:id/similar",
+          "GET  /:id/summary",
+          "POST /",
+          "PUT  /:id",
+          "DELETE /:id"
+        ]
+      },
+      "reservations": {
+        "prefix": "/reservations",
+        "endpoints": [
+          "GET  /my",
+          "POST /",
+          "DELETE /:id",
+          "POST /waitlist/:bookId",
+          "GET  /"
+        ],
+        "business_rules": {
+          "loan_period_days": 14,
+          "one_active_reservation_per_book": true
+        }
+      },
+      "reviews": {
+        "prefix": "/reviews",
+        "endpoints": [
+          "GET  /book/:bookId",
+          "POST /",
+          "PUT  /:id",
+          "DELETE /:id",
+          "POST /:id/like"
+        ],
+        "constraints": {
+          "rating_range": "1–5",
+          "content_length": "10–1000 chars",
+          "one_review_per_book": true
+        }
+      },
+      "recommendations": {
+        "prefix": "/recommendations",
+        "endpoints": [
+          "GET  /personalized",
+          "GET  /mood/:mood",
+          "GET  /subject/:subject",
+          "POST /syllabus"
+        ]
+      },
+      "notifications": {
+        "prefix": "/notifications",
+        "endpoints": [
+          "GET  /",
+          "PUT  /:id/read",
+          "PUT  /read-all",
+          "DELETE /:id"
+        ]
+      },
+      "users": {
+        "prefix": "/users",
+        "endpoints": [
+          "GET  /",
+          "GET  /:id",
+          "PUT  /profile",
+          "POST /avatar",
+          "PUT  /:id/role",
+          "DELETE /:id"
+        ]
+      },
+      "analytics": {
+        "prefix": "/analytics",
+        "endpoints": [
+          "GET  /admin",
+          "GET  /librarian"
+        ],
+        "admin_metrics": [
+          "totalBooks", "totalUsers", "totalReservations",
+          "popularCategories", "borrowTrends", "userGrowth", "topBooks"
+        ],
+        "librarian_metrics": [
+          "totalBorrowed", "overdueCount", "pendingApprovals", "popularBooks"
+        ]
+      },
+      "study_plans": {
+        "prefix": "/study-plans",
+        "endpoints": [
+          "POST /generate",
+          "GET  /my"
+        ]
+      },
+      "chat": {
+        "prefix": "/chat",
+        "description": "AI chat interface powered by IBM WatsonX"
+      }
+    },
+    "http_status_codes": {
+      "200": "OK",
+      "201": "Created",
+      "400": "Bad Request",
+      "401": "Unauthorized — missing or expired token",
+      "403": "Forbidden — insufficient role",
+      "404": "Not Found",
+      "409": "Conflict — duplicate entry",
+      "422": "Unprocessable Entity — validation errors",
+      "429": "Too Many Requests — rate limit hit",
+      "500": "Internal Server Error"
+    }
+  },
+
+  "user_roles": {
+    "student": {
+      "capabilities": ["search", "reserve", "review", "mood_books", "study_planner", "voice_search", "notifications"]
+    },
+    "faculty": {
+      "capabilities": ["search", "reserve", "review", "mood_books", "study_planner", "voice_search", "notifications", "extended_loans"]
+    },
+    "researcher": {
+      "capabilities": ["search", "reserve", "review", "mood_books", "study_planner", "voice_search", "notifications", "syllabus_analysis", "deep_recommendations"]
+    },
+    "librarian": {
+      "capabilities": ["search", "reserve", "review", "inventory_management", "overdue_monitoring", "reservation_approvals", "analytics_librarian", "notifications"]
+    },
+    "general_reader": {
+      "capabilities": ["search", "reserve", "review", "mood_books", "notifications"]
+    },
+    "admin": {
+      "capabilities": ["all"],
+      "note": "Full CRUD on books and users, analytics dashboard, system configuration"
+    }
+  },
+
+  "demo_credentials": {
+    "warning": "Change all passwords before deploying to production!",
+    "accounts": [
+      { "role": "student",    "email": "student@libraai.com",    "password": "password123" },
+      { "role": "faculty",    "email": "faculty@libraai.com",    "password": "password123" },
+      { "role": "researcher", "email": "researcher@libraai.com", "password": "password123" },
+      { "role": "librarian",  "email": "librarian@libraai.com",  "password": "password123" },
+      { "role": "admin",      "email": "admin@libraai.com",      "password": "password123" }
+    ]
+  },
+
+  "features": [
+    { "id": "nlp_search",         "name": "AI Natural Language Search",   "powered_by": "IBM WatsonX AI" },
+    { "id": "mood_books",         "name": "Mood-Based Recommendations",   "powered_by": "IBM WatsonX AI" },
+    { "id": "syllabus_analysis",  "name": "Syllabus PDF Analysis",        "powered_by": "pdf-parse + IBM WatsonX AI" },
+    { "id": "study_planner",      "name": "Personalized Study Planner",   "powered_by": "IBM WatsonX AI" },
+    { "id": "voice_search",       "name": "Voice Search",                 "powered_by": "Browser Web Speech API" },
+    { "id": "reservations",       "name": "Book Reservations & Waitlist", "powered_by": "PostgreSQL" },
+    { "id": "reviews",            "name": "Ratings & Reviews",            "powered_by": "PostgreSQL" },
+    { "id": "notifications",      "name": "Real-time Notifications",      "powered_by": "Node.js + nodemailer" },
+    { "id": "dark_mode",          "name": "Dark / Light Mode Toggle",     "powered_by": "Tailwind CSS + Zustand" },
+    { "id": "i18n",               "name": "Multilingual UI",              "powered_by": "i18next", "languages": ["en", "es", "fr", "de", "ar", "zh"] },
+    { "id": "admin_dashboard",    "name": "Admin Dashboard",              "powered_by": "React + Recharts" },
+    { "id": "librarian_dashboard","name": "Librarian Dashboard",          "powered_by": "React + PostgreSQL" },
+    { "id": "ai_chat",            "name": "AI Chat Assistant",            "powered_by": "IBM WatsonX AI" }
+  ],
+
+  "project_structure": {
+    "root": "libra-ai/",
+    "frontend": {
+      "root": "libra-ai/frontend/",
+      "src": {
+        "entry": "src/main.tsx",
+        "app": "src/App.tsx",
+        "pages": "src/pages/",
+        "components": "src/components/",
+        "context": "src/context/",
+        "hooks": "src/hooks/",
+        "utils": "src/utils/",
+        "types": "src/types/index.ts",
+        "i18n_config": "src/i18n.ts",
+        "global_styles": "src/index.css"
+      },
+      "config": {
+        "tailwind": "tailwind.config.js",
+        "vite": "vite.config.ts",
+        "typescript": "tsconfig.json"
+      }
+    },
+    "backend": {
+      "root": "libra-ai/backend/",
+      "src": {
+        "server": "src/server.ts",
+        "store": "src/store.ts",
+        "routes": "src/routes/",
+        "middleware": "src/middleware/",
+        "config": "src/config/",
+        "services": "src/services/",
+        "utils": "src/utils/"
+      },
+      "config": {
+        "typescript": "tsconfig.json",
+        "env_example": ".env.example"
+      },
+      "compiled": "dist/"
+    },
+    "database": {
+      "schema": "database/schema.sql",
+      "seed": "database/seed.sql"
+    },
+    "docs": {
+      "api": "docs/API.md"
+    }
+  },
+
+  "environment_variables": {
+    "backend": {
+      "PORT":                   { "default": "5000",                           "required": true },
+      "NODE_ENV":               { "default": "development",                    "required": true },
+      "DATABASE_URL":           { "default": "postgresql://postgres:password@localhost:5432/libraai", "required": true },
+      "REDIS_URL":              { "default": "redis://localhost:6379",          "required": false },
+      "JWT_SECRET":             { "default": null,                              "required": true,  "note": "min 32 chars" },
+      "JWT_REFRESH_SECRET":     { "default": null,                              "required": true,  "note": "min 32 chars" },
+      "JWT_EXPIRES_IN":         { "default": "15m",                             "required": false },
+      "JWT_REFRESH_EXPIRES_IN": { "default": "7d",                              "required": false },
+      "SMTP_HOST":              { "default": "smtp.gmail.com",                  "required": false },
+      "SMTP_PORT":              { "default": "587",                             "required": false },
+      "SMTP_USER":              { "default": null,                              "required": false },
+      "SMTP_PASS":              { "default": null,                              "required": false },
+      "FROM_EMAIL":             { "default": "noreply@libraai.com",             "required": false },
+      "FRONTEND_URL":           { "default": "http://localhost:3000",           "required": true },
+      "MAX_FILE_SIZE":          { "default": "10485760",                        "required": false },
+      "UPLOAD_DIR":             { "default": "./uploads",                       "required": false },
+      "LOG_LEVEL":              { "default": "info",                            "required": false },
+      "BCRYPT_SALT_ROUNDS":     { "default": "12",                              "required": false },
+      "RATE_LIMIT_WINDOW":      { "default": "900000",                          "required": false },
+      "RATE_LIMIT_MAX":         { "default": "100",                             "required": false },
+      "IBM_PROJECT_ID":         { "default": null,                              "required": true,  "note": "IBM WatsonX project ID" },
+      "IBM_API_KEY":            { "default": null,                              "required": true,  "note": "IBM Cloud API key" },
+      "IBM_URL":                { "default": null,                              "required": true,  "note": "IBM service URL" },
+      "IBM_WATSONX_URL":        { "default": "https://au-syd.ml.cloud.ibm.com", "required": true }
+    },
+    "frontend": {
+      "VITE_API_URL":  { "default": "http://localhost:5000/api/v1", "required": true },
+      "VITE_APP_NAME": { "default": "LibraAI",                      "required": false }
+    }
+  },
+
+  "scripts": {
+    "root": {
+      "dev":         "Starts both frontend and backend concurrently",
+      "build":       "Compiles backend TS + builds frontend Vite bundle",
+      "install:all": "Installs dependencies for both packages",
+      "db:schema":   "Runs database/schema.sql against libraai database",
+      "db:seed":     "Runs database/seed.sql to load sample data"
+    },
+    "backend": {
+      "dev":   "ts-node-dev --respawn --transpile-only src/server.ts",
+      "build": "tsc",
+      "start": "node dist/server.js",
+      "lint":  "eslint src --ext .ts"
+    },
+    "frontend": {
+      "dev":     "vite",
+      "build":   "tsc && vite build",
+      "preview": "vite preview",
+      "lint":    "eslint src --ext .ts,.tsx"
+    }
+  },
+
+  "deployment": {
+    "recommended": "Docker Compose",
+    "services": {
+      "db":       { "image": "postgres:16-alpine", "port": 5432 },
+      "redis":    { "image": "redis:7-alpine",     "port": 6379 },
+      "backend":  { "port": 5000 },
+      "frontend": { "port": 3000, "served_by": "nginx" }
+    },
+    "process_manager": "PM2",
+    "reverse_proxy": "Nginx",
+    "frontend_cdn": ["Vercel", "Netlify", "AWS CloudFront"],
+    "backend_cloud": ["Railway", "Render", "AWS EC2", "Heroku"],
+    "database_cloud": ["Supabase", "Railway", "Amazon RDS"]
+  },
+
+  "security_checklist": [
+    "Change all JWT_SECRET values before production",
+    "Enable HTTPS / TLS",
+    "Set strong database password",
+    "Configure FRONTEND_URL to your domain",
+    "Review rate limits for your traffic volume",
+    "Enable PostgreSQL SSL",
+    "Set NODE_ENV=production",
+    "Rotate secrets regularly"
+  ],
+
+  "prerequisites": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0",
+    "postgresql": ">=14.0",
+    "redis": ">=7.0 (optional — app works without it)",
+    "git": "any"
+  },
+
+  "acknowledgements": [
+    { "name": "Open Library",  "url": "https://openlibrary.org",           "purpose": "Book cover images" },
+    { "name": "React Icons",   "url": "https://react-icons.github.io",     "purpose": "Icon library" },
+    { "name": "Recharts",      "url": "https://recharts.org",              "purpose": "Analytics charts" },
+    { "name": "Tailwind CSS",  "url": "https://tailwindcss.com",           "purpose": "Design system" }
+  ]
+}
